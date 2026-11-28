@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4b1029" />
+    <title>A tiny question for you ♡</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap');
+
+      :root {
+        --ink: #381025;
+        --cream: #fff9f4;
+        --wine: #68152f;
+        --red: #e95375;
+        --pink: #ffadc0;
+        --coral: #ff8d79;
+        --shadow: 0 28px 70px rgba(47, 4, 22, 0.28);
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body { min-height: 100%; }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 11% 10%, rgba(255, 198, 202, 0.74) 0 8%, transparent 27%),
+          radial-gradient(circle at 89% 87%, rgba(255, 190, 155, 0.66) 0 5%, transparent 25%),
+          linear-gradient(135deg, #8d193f 0%, #54102c 46%, #26071d 100%);
+        background-size: 165% 165%;
+        animation: background-glow 18s ease-in-out infinite alternate;
+        font-family: "DM Mono", ui-monospace, monospace;
+        overflow-x: hidden;
+      }
+
+      .hearts, .hearts::before, .hearts::after {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        content: "";
+      }
+
+      .hearts {
+        opacity: 0.36;
+        will-change: transform;
+        animation: speck-drift 15s ease-in-out infinite alternate;
+        background-image:
+          radial-gradient(circle at 5% 35%, #fff0e8 0 2px, transparent 3px),
+          radial-gradient(circle at 93% 17%, #ffc7d2 0 3px, transparent 4px),
+          radial-gradient(circle at 21% 83%, #ffb7bc 0 2px, transparent 3px),
+          radial-gradient(circle at 77% 78%, #fff0c8 0 3px, transparent 4px);
+      }
+
+      .hearts::before {
+        opacity: 0.75;
+        will-change: transform;
+        background: linear-gradient(45deg, transparent 49%, #ffcfda 50% 59%, transparent 60%) 13% 18% / 22px 22px no-repeat,
+          linear-gradient(45deg, transparent 49%, #ffd8c9 50% 59%, transparent 60%) 83% 39% / 29px 29px no-repeat,
+          linear-gradient(45deg, transparent 49%, #ffbdcf 50% 59%, transparent 60%) 7% 71% / 17px 17px no-repeat;
+        animation: sparkle-float 12s ease-in-out infinite alternate;
+      }
+
+      .hearts::after {
+        inset: -4vh -2vw;
+        color: rgba(255, 228, 231, 0.58);
+        content: "♡\A       ♥\A\A                         ♡\A            ♥\A\A  ♡";
+        font-family: Georgia, serif;
+        font-size: clamp(1.3rem, 2.8vw, 2.3rem);
+        line-height: 3.8;
+        white-space: pre;
+        will-change: transform;
+        animation: heart-float 11s ease-in-out infinite alternate;
+      }
+
+      .page {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 30px 20px;
+      }
+
+      .love-note {
+        width: min(100%, 720px);
+        text-align: center;
+        position: relative;
+      }
+
+      .eyebrow {
+        color: #ffe6df;
+        font-size: 0.66rem;
+        font-weight: 500;
+        letter-spacing: 0.17em;
+        line-height: 1.4;
+        margin: 0 0 18px;
+        text-transform: uppercase;
+      }
+
+      .card {
+        position: relative;
+        min-height: 420px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(30px, 7vw, 68px);
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.68);
+        border-radius: 29px;
+        background: rgba(255, 249, 244, 0.96);
+        box-shadow: var(--shadow), inset 0 0 0 8px rgba(255, 255, 255, 0.37);
+      }
+
+      .card::before, .card::after {
+        position: absolute;
+        content: "";
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        filter: blur(2px);
+        opacity: 0.52;
+        pointer-events: none;
+      }
+
+      .card::before {
+        top: -90px;
+        left: -65px;
+        background: #ffc8d4;
+      }
+
+      .card::after {
+        right: -90px;
+        bottom: -105px;
+        background: #ffd2b6;
+      }
+
+      .question-panel, .result-panel {
+        width: 100%;
+        position: relative;
+        z-index: 1;
+      }
+
+      .welcome-panel {
+        width: 100%;
+        position: relative;
+        z-index: 1;
+        animation: arrive 680ms cubic-bezier(.2,.85,.25,1) both;
+      }
+
+      .welcome-kicker {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 54px;
+        height: 54px;
+        border: 1px solid #eea0b5;
+        border-radius: 50%;
+        color: #c54a6c;
+        font: 1.7rem/1 Georgia, serif;
+        box-shadow: inset 0 0 0 5px #fff4f1;
+      }
+
+      .welcome-panel h1 {
+        margin: 19px auto 16px;
+        font-size: clamp(2.75rem, 7.3vw, 5rem);
+      }
+
+      .welcome-copy {
+        max-width: 420px;
+        margin: 0 auto 31px;
+        color: #7a4a58;
+        font-size: 0.77rem;
+        line-height: 1.78;
+      }
+
+      .welcome-panel.entering, .question-panel.entering { animation: arrive 540ms cubic-bezier(.2,.85,.25,1) both; }
+      .welcome-panel.leaving, .question-panel.leaving, .result-panel.leaving { animation: leave 240ms ease-in both; }
+      .result-panel { animation: arrive 620ms cubic-bezier(.2,.85,.25,1) both; }
+
+      .question-number {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #ad3d5d;
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .question-number::before, .question-number::after {
+        width: 22px;
+        height: 1px;
+        content: "";
+        background: currentColor;
+      }
+
+      h1 {
+        max-width: 570px;
+        margin: 21px auto 35px;
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(2.3rem, 6.4vw, 4.45rem);
+        font-weight: 700;
+        letter-spacing: -0.055em;
+        line-height: 0.99;
+      }
+
+      .caption {
+        max-width: 440px;
+        margin: -17px auto 31px;
+        color: #7a4a58;
+        font-size: 0.77rem;
+        line-height: 1.7;
+      }
+
+      .options {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      button {
+        min-width: 135px;
+        padding: 15px 21px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        color: #fffaf5;
+        background: var(--wine);
+        box-shadow: 0 9px 0 #450a20;
+        cursor: pointer;
+        font: 500 0.76rem/1 "DM Mono", ui-monospace, monospace;
+        letter-spacing: 0.045em;
+        transition: transform 170ms ease, box-shadow 170ms ease, background 170ms ease;
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-3px) rotate(-1deg);
+        background: #841d3e;
+        box-shadow: 0 12px 0 #450a20;
+      }
+
+      button:active:not(:disabled) {
+        transform: translateY(6px);
+        box-shadow: 0 3px 0 #450a20;
+      }
+
+      button:focus-visible {
+        outline: 3px solid #f6a2b8;
+        outline-offset: 4px;
+      }
+
+      button.alt {
+        color: #6d1833;
+        border-color: #e3a3b3;
+        background: #fffafa;
+        box-shadow: 0 9px 0 #eab6bd;
+      }
+
+      button.alt:hover:not(:disabled) {
+        color: #8f1d42;
+        background: #ffe4e8;
+        box-shadow: 0 12px 0 #eab6bd;
+      }
+
+      button:disabled {
+        color: #9c9a9b;
+        border-color: #c9c7c7;
+        background: #d8d7d7;
+        box-shadow: 0 7px 0 #b6b4b4;
+        cursor: not-allowed;
+        opacity: 0.96;
+      }
+
+      .blocked-note {
+        margin: 23px 0 0;
+        color: #a16d7b;
+        font-size: 0.64rem;
+      }
+
+      .progress {
+        display: flex;
+        justify-content: center;
+        gap: 7px;
+        margin-top: 23px;
+      }
+
+      .progress span {
+        width: 25px;
+        height: 3px;
+        border-radius: 3px;
+        background: rgba(255, 231, 226, 0.45);
+        transition: background 300ms ease, transform 300ms ease;
+      }
+
+      .progress span.active {
+        background: #ffd6d0;
+        transform: scaleX(1.18);
+      }
+
+      .result-panel h1 { margin-bottom: 18px; }
+
+      .result-panel p {
+        max-width: 510px;
+        margin: 0 auto;
+        color: #7a4a58;
+        font-size: 0.76rem;
+        line-height: 1.7;
+      }
+
+      .image-banner {
+        position: relative;
+        max-width: 540px;
+        margin: 26px auto 0;
+        overflow: hidden;
+        border: 8px solid #fff;
+        border-radius: 17px;
+        box-shadow: 0 18px 32px rgba(83, 21, 43, 0.2);
+      }
+
+      .image-banner img {
+        display: block;
+        width: 100%;
+        max-height: 245px;
+        object-fit: cover;
+      }
+
+      .image-banner figcaption {
+        position: absolute;
+        right: 10px;
+        bottom: 9px;
+        padding: 6px 9px;
+        border-radius: 20px;
+        color: #75233d;
+        background: rgba(255, 250, 246, 0.9);
+        font-size: 0.6rem;
+      }
+
+      .slap-stamp {
+        display: inline-block;
+        margin: 27px auto 0;
+        padding: 16px 20px;
+        max-width: 500px;
+        color: #fff9f2;
+        background: #db4b69;
+        border: 3px double rgba(255,255,255,0.85);
+        border-radius: 7px;
+        box-shadow: 8px 8px 0 #6e1934;
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(1.13rem, 3vw, 1.6rem);
+        font-style: italic;
+        line-height: 1.24;
+        transform: rotate(-1.7deg);
+      }
+
+      .date-plan {
+        width: min(100%, 510px);
+        margin: 26px auto 0;
+        overflow: hidden;
+        border: 1px solid #edb4bd;
+        border-radius: 16px;
+        background: #fffdf9;
+        box-shadow: 0 13px 25px rgba(83, 21, 43, 0.11);
+        text-align: left;
+      }
+
+      .date-plan__item {
+        display: grid;
+        grid-template-columns: 102px 1fr;
+        gap: 14px;
+        align-items: center;
+        padding: 13px 17px;
+        border-bottom: 1px solid #f3d7d7;
+      }
+
+      .date-plan__item:last-child { border-bottom: 0; }
+
+      .date-plan__label {
+        color: #b35a70;
+        font-size: 0.58rem;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+
+      .date-plan__value {
+        color: #66172f;
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 1.08rem;
+        font-style: italic;
+        line-height: 1.2;
+      }
+
+      .ring-form {
+        max-width: 510px;
+        margin: 0 auto;
+        text-align: left;
+      }
+
+      .ring-label {
+        display: block;
+        margin: 0 0 9px 4px;
+        color: #8d5162;
+        font-size: 0.66rem;
+        letter-spacing: 0.05em;
+      }
+
+      .ring-input {
+        display: block;
+        width: 100%;
+        min-height: 108px;
+        margin-bottom: 18px;
+        padding: 15px;
+        resize: vertical;
+        border: 1px solid #e4a9b8;
+        border-radius: 15px;
+        color: #5c1830;
+        background: #fffdfb;
+        box-shadow: inset 0 2px 8px rgba(103, 27, 52, 0.05);
+        font: 0.76rem/1.55 "DM Mono", ui-monospace, monospace;
+      }
+
+      .ring-input::placeholder { color: #b88794; }
+
+      .ring-input:focus {
+        border-color: #cc5a7a;
+        outline: 3px solid rgba(233, 83, 117, 0.19);
+        outline-offset: 2px;
+      }
+
+      .share-note {
+        margin-top: 25px !important;
+        color: #aa5069 !important;
+        font-size: 0.65rem !important;
+      }
+
+      .message-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 218px;
+        margin-top: 17px;
+        padding: 15px 21px;
+        border-radius: 999px;
+        color: #fffaf5;
+        background: var(--wine);
+        box-shadow: 0 9px 0 #450a20;
+        cursor: pointer;
+        font: 500 0.76rem/1 "DM Mono", ui-monospace, monospace;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        transition: transform 170ms ease, box-shadow 170ms ease, background 170ms ease;
+      }
+
+      .message-link:hover {
+        transform: translateY(-3px) rotate(-1deg);
+        background: #841d3e;
+        box-shadow: 0 12px 0 #450a20;
+      }
+
+      .message-link:focus-visible {
+        outline: 3px solid #f6a2b8;
+        outline-offset: 4px;
+      }
+
+      .again {
+        margin-top: 29px;
+        min-width: auto;
+        padding: 10px 15px;
+        color: #7c3750;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .again:hover:not(:disabled) {
+        transform: translateY(-1px);
+        color: #b02c52;
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .corner-heart {
+        position: absolute;
+        font-family: Georgia, serif;
+        color: #f192a8;
+        font-size: 2.4rem;
+        line-height: 1;
+      }
+      .corner-heart.top { top: 19px; right: 28px; transform: rotate(12deg); }
+      .corner-heart.bottom { bottom: 16px; left: 27px; font-size: 1.7rem; transform: rotate(-17deg); }
+
+      @keyframes arrive {
+        from { opacity: 0; transform: translateY(18px) scale(.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      @keyframes leave {
+        to { opacity: 0; transform: translateY(-13px) scale(.985); }
+      }
+
+      @keyframes background-glow {
+        0% { background-position: 0% 18%; }
+        50% { background-position: 62% 56%; }
+        100% { background-position: 100% 86%; }
+      }
+
+      @keyframes speck-drift {
+        from { transform: translate3d(-0.8%, -0.5%, 0) scale(1.01); }
+        to { transform: translate3d(1.1%, 0.8%, 0) scale(1.04); }
+      }
+
+      @keyframes sparkle-float {
+        from { transform: translate3d(-8px, 10px, 0) rotate(35deg); }
+        to { transform: translate3d(13px, -9px, 0) rotate(38deg); }
+      }
+
+      @keyframes heart-float {
+        from { opacity: 0.34; transform: translate3d(-12px, 16px, 0) rotate(-2deg); }
+        to { opacity: 0.65; transform: translate3d(16px, -19px, 0) rotate(3deg); }
+      }
+
+      @media (max-width: 480px) {
+        .page { padding: 20px 14px; }
+        .card { min-height: 440px; padding: 35px 23px; border-radius: 23px; }
+        h1 { font-size: clamp(2.25rem, 11vw, 3.2rem); }
+        .options { flex-direction: column; }
+        button { width: min(100%, 235px); }
+        .image-banner { border-width: 6px; }
+        .date-plan__item { grid-template-columns: 84px 1fr; gap: 9px; padding: 12px; }
+        .message-link { width: min(100%, 270px); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: 1ms !important; scroll-behavior: auto !important; transition-duration: 1ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hearts" aria-hidden="true"></div>
+    <main class="page">
+      <section class="love-note" aria-label="A few important questions">
+        <p class="eyebrow">Something small, made with love</p>
+        <div class="card" id="card" aria-live="polite"></div>
+        <div class="progress" aria-label="Question progress">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const card = document.querySelector('#card');
+      const progress = [...document.querySelectorAll('.progress span')];
+      const answers = {};
+
+      const questions = [
+        {
+          step: '01 / 07',
+          question: 'Are you mad at me for forgetting your birthday?',
+          caption: 'Please choose very, very wisely.',
+          options: [
+            { label: 'Yes', disabled: true },
+            { label: 'No ♡', action: () => selectAnswer('birthday', 'No', 1) }
+          ],
+          note: 'One of these answers has been gently retired.'
+        },
+        {
+          step: '02 / 07',
+          question: 'Do you still love me?',
+          caption: 'There is absolutely no wrong answer here. Probably.',
+          options: [
+            { label: 'Yes ♡', action: () => selectAnswer('love', 'Yes', 2) },
+            { label: 'Yes, obviously', alt: true, action: () => selectAnswer('love', 'Yes, obviously', 2) }
+          ]
+        },
+        {
+          step: '03 / 07',
+          question: 'Would you kiss or slap me on our next date?',
+          caption: 'A difficult decision. I will respect the democratic process.',
+          options: [
+            { label: 'Kiss ♡', action: () => showQ3Moment('kiss') },
+            { label: 'Slap', alt: true, action: () => showQ3Moment('slap') }
+          ]
+        },
+        {
+          step: '04 / 07',
+          question: 'Where should our next date be?',
+          caption: 'Pick the city and I will bring the good company.',
+          options: [
+            { label: 'Canberra', action: () => selectAnswer('location', 'Canberra', 4) },
+            { label: 'Melbourne ♡', alt: true, action: () => selectAnswer('location', 'Melbourne', 4) }
+          ]
+        },
+        {
+          step: '05 / 07',
+          question: 'What kind of getaway feels most like us?',
+          caption: 'A full day drive or fewer miles and a little more us-time?',
+          options: [
+            { label: 'Travel a lot', action: () => selectAnswer('travel', 'Travel a lot', 5) },
+            { label: 'Travel less, get intimate', alt: true, action: () => selectAnswer('travel', 'Travel less, get intimate', 5) }
+          ]
+        },
+        {
+          step: '06 / 07',
+          question: 'Beach travel or sightseeing?',
+          caption: 'Sandy toes together, or getting wonderfully lost in a new place?',
+          options: [
+            { label: 'Beach escape', action: () => selectAnswer('escape', 'Beach escape', 6) },
+            { label: 'Sightseeing', alt: true, action: () => selectAnswer('escape', 'Sightseeing', 6) }
+          ]
+        },
+        {
+          step: '07 / 07',
+          question: 'How do I choose the perfect ring for my girlfriend without her noticing?',
+          caption: 'Hypothetically, of course. I am only conducting very innocent research.',
+          type: 'ring'
+        }
+      ];
+
+      function updateProgress(activeStep) {
+        progress.forEach((dot, index) => dot.classList.toggle('active', index <= activeStep));
+      }
+
+      function showWelcome(immediate = false) {
+        const render = () => {
+          card.innerHTML = `
+            <span class="corner-heart top" aria-hidden="true">♡</span>
+            <span class="corner-heart bottom" aria-hidden="true">♥</span>
+            <div class="welcome-panel entering">
+              <div class="welcome-kicker" aria-hidden="true">♥</div>
+              <h1>Hey, Motu.</h1>
+              <p class="welcome-copy">I made a tiny, very important questionnaire for you. It will only take a minute — but your answers may determine my future.</p>
+              <div class="options">
+                <button type="button" id="start">Open the questions ♡</button>
+              </div>
+            </div>`;
+          card.querySelector('#start').addEventListener('click', () => showQuestion(0));
+          updateProgress(-1);
+        };
+
+        const current = card.querySelector('.welcome-panel, .question-panel, .result-panel');
+        if (current && !immediate) {
+          current.classList.add('leaving');
+          window.setTimeout(render, 240);
+        } else {
+          render();
+        }
+      }
+
+      function showQuestion(index, immediate = false) {
+        const render = () => {
+          const item = questions[index];
+          const responseControl = item.type === 'ring'
+            ? `
+              <form class="ring-form" id="ring-form">
+                <label class="ring-label" for="ring-answer">Your top-secret answer</label>
+                <textarea class="ring-input" id="ring-answer" name="ring-answer" placeholder="A little hint would be very helpful... size, colour, style, or any clever advice."></textarea>
+                <div class="options">
+                  <button type="submit">Submit our answers ♡</button>
+                </div>
+              </form>`
+            : `
+              <div class="options">
+                ${item.options.map((option, optionIndex) => `
+                  <button type="button" class="${option.alt ? 'alt' : ''}" data-option="${optionIndex}" ${option.disabled ? 'disabled aria-disabled="true"' : ''}>${option.label}</button>
+                `).join('')}
+              </div>`;
+
+          card.innerHTML = `
+            <span class="corner-heart top" aria-hidden="true">♡</span>
+            <span class="corner-heart bottom" aria-hidden="true">♥</span>
+            <div class="question-panel entering">
+              <div class="question-number">${item.step}</div>
+              <h1>${item.question}</h1>
+              <p class="caption">${item.caption}</p>
+              ${responseControl}
+              ${item.note ? `<p class="blocked-note">${item.note}</p>` : ''}
+            </div>`;
+          if (item.type === 'ring') {
+            card.querySelector('#ring-form').addEventListener('submit', event => {
+              event.preventDefault();
+              submitRingAnswer();
+            });
+          } else {
+            card.querySelectorAll('[data-option]').forEach(button => {
+              button.addEventListener('click', item.options[Number(button.dataset.option)].action);
+            });
+          }
+          updateProgress(index);
+        };
+
+        const current = card.querySelector('.welcome-panel, .question-panel, .result-panel');
+        if (current && !immediate) {
+          current.classList.add('leaving');
+          window.setTimeout(render, 240);
+        } else {
+          render();
+        }
+      }
+
+      function selectAnswer(key, value, next) {
+        answers[key] = value;
+        if (next === 'final') {
+          showDatePlan();
+        } else {
+          showQuestion(next);
+        }
+      }
+
+      function showQ3Moment(choice) {
+        answers.firstMove = choice === 'kiss' ? 'A kiss' : 'A very brave kiss-slap';
+        const isKiss = choice === 'kiss';
+        const content = isKiss
+          ? `
+            <p>Excellent choice. See you on our next date, gorgeous.</p>
+            <figure class="image-banner">
+              <img src="image1.webp" alt="A playful romantic reaction" />
+            </figure>`
+          : `
+            <p>Message received. I admire both your honesty and your commitment.</p>
+            <div class="slap-stamp">Motu agrees to slap Kushal with her lips as hard as she can</div>`;
+
+        const current = card.querySelector('.question-panel, .result-panel');
+        current.classList.add('leaving');
+        window.setTimeout(() => {
+          card.innerHTML = `
+            <span class="corner-heart top" aria-hidden="true">♥</span>
+            <span class="corner-heart bottom" aria-hidden="true">♡</span>
+            <div class="result-panel">
+              <div class="question-number">Official result</div>
+              <h1>${isKiss ? 'A kiss it is.' : 'Bold choice.'}</h1>
+              ${content}
+              <button type="button" class="again" id="continue">Now, plan our date →</button>
+            </div>`;
+          card.querySelector('#continue').addEventListener('click', () => showQuestion(3));
+          updateProgress(2);
+        }, 240);
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>'"]/g, character => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          "'": '&#39;',
+          '"': '&quot;'
+        }[character]));
+      }
+
+      function buildShareMessage() {
+        return [
+          '♡ Our very official next-date plan ♡',
+          '',
+          `Birthday forgiveness: ${answers.birthday}`,
+          `Still loves me: ${answers.love}`,
+          `Opening move: ${answers.firstMove}`,
+          `Date location: ${answers.location}`,
+          `Travel vibe: ${answers.travel}`,
+          `Adventure: ${answers.escape}`,
+          `Ring hint: ${answers.ringHint}`
+        ].join('\n');
+      }
+
+      async function copyAnswers(message) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(message);
+          return true;
+        }
+
+        const copyField = document.createElement('textarea');
+        copyField.value = message;
+        copyField.setAttribute('readonly', '');
+        copyField.style.cssText = 'position:fixed; left:-9999px; top:0; opacity:0;';
+        document.body.appendChild(copyField);
+        copyField.select();
+        copyField.setSelectionRange(0, copyField.value.length);
+        const copied = document.execCommand('copy');
+        copyField.remove();
+        return copied;
+      }
+
+      function submitRingAnswer() {
+        const ringAnswer = card.querySelector('#ring-answer').value.trim();
+        answers.ringHint = ringAnswer || 'Top secret — tell me in person ♡';
+        const message = buildShareMessage();
+
+        copyAnswers(message)
+          .then(copied => showDatePlan(message, copied))
+          .catch(() => showDatePlan(message, false));
+      }
+
+      function showDatePlan(message, copied) {
+        const safeRingHint = escapeHtml(answers.ringHint).replace(/\n/g, '<br>');
+        const smsLink = `sms:0452605684?body=${encodeURIComponent(message)}`;
+        const copyStatus = copied
+          ? 'All of your answers have been copied. Your message is ready to send.'
+          : 'Your message is ready to send — it also contains the full plan.';
+        const current = card.querySelector('.welcome-panel, .question-panel, .result-panel');
+        current.classList.add('leaving');
+        window.setTimeout(() => {
+          card.innerHTML = `
+            <span class="corner-heart top" aria-hidden="true">♥</span>
+            <span class="corner-heart bottom" aria-hidden="true">♡</span>
+            <div class="result-panel">
+              <div class="question-number">Our next little adventure</div>
+              <h1>It’s a date.</h1>
+              <p>Here is our extremely official plan, approved by romance and excellent taste.</p>
+              <div class="date-plan" aria-label="Our date plan">
+                <div class="date-plan__item"><span class="date-plan__label">Opening move</span><span class="date-plan__value">${answers.firstMove}</span></div>
+                <div class="date-plan__item"><span class="date-plan__label">Meet me in</span><span class="date-plan__value">${answers.location}</span></div>
+                <div class="date-plan__item"><span class="date-plan__label">Our rhythm</span><span class="date-plan__value">${answers.travel}</span></div>
+                <div class="date-plan__item"><span class="date-plan__label">The adventure</span><span class="date-plan__value">${answers.escape}</span></div>
+                <div class="date-plan__item"><span class="date-plan__label">Ring intel</span><span class="date-plan__value">${safeRingHint}</span></div>
+              </div>
+              <p class="share-note">${copyStatus}</p>
+              <a class="message-link" href="${smsLink}">Open Messages for 0452605684 →</a>
+              <button type="button" class="again" id="again">Make another plan</button>
+            </div>`;
+          card.querySelector('#again').addEventListener('click', () => showWelcome());
+          progress.forEach(dot => dot.classList.add('active'));
+        }, 240);
+      }
+
+      showWelcome(true);
+    </script>
+  </body>
+</html>

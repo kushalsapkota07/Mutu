@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ne">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#8d193f" />
+    <title>मेरी मोटुका लागि ♡</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap');
+
+      @page {
+        size: A4 portrait;
+        margin: 14mm 17mm 15mm;
+      }
+
+      :root {
+        --wine: #711832;
+        --rose: #b83d62;
+        --blush: #fff4f3;
+        --ink: #421323;
+        --soft-ink: #704354;
+      }
+
+      * { box-sizing: border-box; }
+
+      html { background: #f8dce0; }
+
+      body {
+        min-width: 320px;
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% 10%, rgba(255, 211, 214, 0.92) 0 8%, transparent 23%),
+          radial-gradient(circle at 91% 91%, rgba(255, 209, 185, 0.64) 0 6%, transparent 25%),
+          linear-gradient(135deg, #8f1a40, #480b28 70%, #31051c);
+        font-family: "Kohinoor Devanagari", "Noto Serif Devanagari", "Nirmala UI", serif;
+      }
+
+      .page {
+        width: min(calc(100% - 36px), 794px);
+        min-height: 1123px;
+        margin: 28px auto;
+        padding: 50px clamp(31px, 8vw, 76px) 44px;
+        position: relative;
+        overflow: hidden;
+        background: #fffdfa;
+        box-shadow: 0 22px 55px rgba(49, 5, 28, 0.34);
+      }
+
+      .page::before,
+      .page::after {
+        position: absolute;
+        z-index: 0;
+        border-radius: 50%;
+        content: "";
+        pointer-events: none;
+      }
+
+      .page::before {
+        top: -82px;
+        left: -92px;
+        width: 220px;
+        height: 220px;
+        background: #ffe5e4;
+      }
+
+      .page::after {
+        right: -74px;
+        bottom: -102px;
+        width: 235px;
+        height: 235px;
+        background: #ffe8d8;
+      }
+
+      .letter {
+        position: relative;
+        z-index: 1;
+      }
+
+      .ornament {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 22px;
+        color: var(--rose);
+        font-family: Georgia, serif;
+        font-size: 1.08rem;
+      }
+
+      .ornament::before,
+      .ornament::after {
+        width: 45px;
+        height: 1px;
+        content: "";
+        background: currentColor;
+      }
+
+      .letter h1 {
+        margin: 0 0 27px;
+        color: var(--wine);
+        font-size: clamp(2rem, 5vw, 2.8rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.22;
+      }
+
+      .letter p {
+        margin: 0 0 17px;
+        color: var(--ink);
+        font-size: clamp(1rem, 2.4vw, 1.13rem);
+        font-weight: 400;
+        line-height: 1.76;
+      }
+
+      .letter .sign-off {
+        margin-top: 24px;
+        margin-bottom: 0;
+      }
+
+      .signature {
+        display: block;
+        margin-top: 3px;
+        color: var(--wine);
+        font-size: 1.3em;
+        font-weight: 700;
+      }
+
+      .qr-section {
+        display: grid;
+        justify-items: center;
+        margin-top: 28px;
+        padding-top: 21px;
+        border-top: 1px solid #e9c1c9;
+        break-inside: avoid;
+        text-align: center;
+      }
+
+      .qr-heading {
+        margin: 0 0 13px;
+        color: var(--soft-ink);
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 0.68rem;
+        letter-spacing: 0.055em;
+        line-height: 1.55;
+      }
+
+      .qr-heading strong {
+        display: block;
+        margin-bottom: 2px;
+        color: var(--rose);
+        font-size: 0.84rem;
+        font-weight: 500;
+      }
+
+      .qr-code {
+        display: block;
+        width: 43mm;
+        height: 43mm;
+        padding: 2.2mm;
+        border: 1px solid #e9bcc6;
+        border-radius: 5mm;
+        background: #fff;
+        box-shadow: 0 8px 19px rgba(94, 25, 47, 0.12);
+        image-rendering: crisp-edges;
+      }
+
+      .print-note {
+        margin: 19px 0 0;
+        color: #ab7683;
+        font-family: "DM Mono", ui-monospace, monospace;
+        font-size: 0.57rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      @media screen and (max-width: 560px) {
+        .page {
+          width: calc(100% - 24px);
+          min-height: 0;
+          margin: 12px auto;
+          padding: 36px 26px 34px;
+        }
+
+        .letter p { line-height: 1.7; }
+      }
+
+      @media print {
+        html, body { background: #fff; }
+
+        body {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+
+        .page {
+          width: auto;
+          min-height: 0;
+          margin: 0;
+          padding: 0;
+          overflow: visible;
+          background: #fffdfa;
+          box-shadow: none;
+        }
+
+        .letter h1 { font-size: 24pt; margin-bottom: 16pt; }
+
+        .letter p {
+          margin-bottom: 9pt;
+          font-size: 11.2pt;
+          line-height: 1.53;
+        }
+
+        .letter .sign-off { margin-top: 14pt; }
+
+        .qr-section {
+          margin-top: 14pt;
+          padding-top: 11pt;
+        }
+
+        .qr-heading { margin-bottom: 7pt; }
+
+        .print-note { display: none; }
+        .page::before, .page::after { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <article class="letter">
+        <div class="ornament" aria-hidden="true">♥</div>
+        <h1>मेरी मोटु,</h1>
+
+        <p>जन्मदिनको धेरै-धेरै शुभकामना, मेरो जीवनकी सबैभन्दा खास मान्छे। तिमी संसारको सारा माया, खुशी र आनन्दकी हकदार छौ, र यो उपहारले तिमी मेरा लागि कति महत्त्वपूर्ण छौ भन्ने याद दिलाओस् भन्ने आशा गर्छु।</p>
+
+        <p>मलाई माफ गरिदेऊ, मोटु।</p>
+
+        <p>रिसको झोँकमा मैले तिमीसँग बोल्दिनँ भनेर एकपटक होइन, धेरैपटक भनेँ। ती कुरा मैले भन्नै हुँदैनथ्यो। भनिसकेदेखि आजसम्म म पछुताइरहेको छु। साँचो कुरा भन्ने हो भने, म तिमीबिना बस्नै सक्दिनँ। अहिले हामी फेरि कुरा गर्न थालेपछि झन् थाहा भयो, तिमीलाई साँच्चै गुमाएको भए म कसरी बाँच्थें होला।</p>
+
+        <p>भनिसकेका कुरा त म फिर्ता लिन सक्दिनँ, तर अब राम्रो गर्छु भनेर वाचा गर्न सक्छु। केही बोल्नुअघि एकछिन सोच्छु। रिस उठे पनि तिम्रो कुरा सुन्छु। जस्तोसुकै बेला पनि सधैं तिमीलाई नै रोज्छु।</p>
+
+        <p>तिमी मेरो लागि सारा संसार हौ। मलाई माफ गरिदेऊ है, मोटु।</p>
+
+        <p class="sign-off">सधैं तिम्रै,<span class="signature">कुसल</span></p>
+
+        <section class="qr-section" aria-label="A QR-code surprise">
+          <p class="qr-heading"><strong>Scan this QR for a surprise ♡</strong>There is one more little thing waiting for you.</p>
+          <img class="qr-code" src="site-qr-code.png" alt="QR code for a birthday surprise" />
+        </section>
+      </article>
+      <p class="print-note">Made with all my love</p>
+    </main>
+  </body>
+</html>

@@ -546,7 +546,7 @@
         <p class="eyebrow">Something small, made with love</p>
         <div class="card" id="card" aria-live="polite"></div>
         <div class="progress" aria-label="Question progress">
-          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
       </section>
     </main>
@@ -558,7 +558,7 @@
 
       const questions = [
         {
-          step: '01 / 07',
+          step: '01 / 08',
           question: 'Are you mad at me for forgetting your birthday?',
           caption: 'Please choose very, very wisely.',
           options: [
@@ -568,7 +568,7 @@
           note: 'One of these answers has been gently retired.'
         },
         {
-          step: '02 / 07',
+          step: '02 / 08',
           question: 'Do you still love me?',
           caption: 'There is absolutely no wrong answer here. Probably.',
           options: [
@@ -577,7 +577,7 @@
           ]
         },
         {
-          step: '03 / 07',
+          step: '03 / 08',
           question: 'Would you kiss or slap me on our next date?',
           caption: 'A difficult decision. I will respect the democratic process.',
           options: [
@@ -586,7 +586,7 @@
           ]
         },
         {
-          step: '04 / 07',
+          step: '04 / 08',
           question: 'Where should our next date be?',
           caption: 'Pick the city and I will bring the good company.',
           options: [
@@ -595,7 +595,7 @@
           ]
         },
         {
-          step: '05 / 07',
+          step: '05 / 08',
           question: 'What kind of getaway feels most like us?',
           caption: 'A full day drive or fewer miles and a little more us-time?',
           options: [
@@ -604,7 +604,7 @@
           ]
         },
         {
-          step: '06 / 07',
+          step: '06 / 08',
           question: 'Beach travel or sightseeing?',
           caption: 'Sandy toes together, or getting wonderfully lost in a new place?',
           options: [
@@ -613,10 +613,19 @@
           ]
         },
         {
-          step: '07 / 07',
+          step: '07 / 08',
           question: 'How do I choose the perfect ring for my girlfriend without her noticing?',
           caption: 'Hypothetically, of course. I am only conducting very innocent research.',
           type: 'ring'
+        },
+        {
+          step: '08 / 08',
+          question: 'Could we have at least 3 phone calls every week?',
+          caption: 'After 8–9 months without hearing your voice, I would love for us to choose a rhythm that feels good for you too.',
+          options: [
+            { label: '3 calls a week', action: () => selectAnswer('phoneCalls', '3 calls every week', 'final') },
+            { label: '4 calls a week ♡', alt: true, action: () => selectAnswer('phoneCalls', '4 calls every week', 'final') }
+          ]
         }
       ];
 
@@ -659,7 +668,7 @@
                 <label class="ring-label" for="ring-answer">Your top-secret answer</label>
                 <textarea class="ring-input" id="ring-answer" name="ring-answer" placeholder="A little hint would be very helpful... size, colour, style, or any clever advice."></textarea>
                 <div class="options">
-                  <button type="submit">Submit our answers ♡</button>
+                  <button type="submit">One last question ♡</button>
                 </div>
               </form>`
             : `
@@ -704,7 +713,7 @@
       function selectAnswer(key, value, next) {
         answers[key] = value;
         if (next === 'final') {
-          showDatePlan();
+          finishQuestionnaire();
         } else {
           showQuestion(next);
         }
@@ -760,7 +769,8 @@
           `Date location: ${answers.location}`,
           `Travel vibe: ${answers.travel}`,
           `Adventure: ${answers.escape}`,
-          `Ring hint: ${answers.ringHint}`
+          `Ring hint: ${answers.ringHint}`,
+          `Calls together: ${answers.phoneCalls}`
         ].join('\n');
       }
 
@@ -785,6 +795,10 @@
       function submitRingAnswer() {
         const ringAnswer = card.querySelector('#ring-answer').value.trim();
         answers.ringHint = ringAnswer || 'Top secret — tell me in person ♡';
+        showQuestion(7);
+      }
+
+      function finishQuestionnaire() {
         const message = buildShareMessage();
 
         copyAnswers(message)
@@ -796,8 +810,8 @@
         const safeRingHint = escapeHtml(answers.ringHint).replace(/\n/g, '<br>');
         const smsLink = `sms:0452605684?body=${encodeURIComponent(message)}`;
         const copyStatus = copied
-          ? 'All of your answers have been copied. Your message is ready to send.'
-          : 'Your message is ready to send — it also contains the full plan.';
+          ? 'your answers have been copied. Your message is ready to send.'
+          : 'your message is ready to send — it already contains the full plan.';
         const current = card.querySelector('.welcome-panel, .question-panel, .result-panel');
         current.classList.add('leaving');
         window.setTimeout(() => {
@@ -805,18 +819,20 @@
             <span class="corner-heart top" aria-hidden="true">♥</span>
             <span class="corner-heart bottom" aria-hidden="true">♡</span>
             <div class="result-panel">
-              <div class="question-number">Our next little adventure</div>
-              <h1>It’s a date.</h1>
-              <p>Here is our extremely official plan, approved by romance and excellent taste.</p>
+              <div class="question-number">One last thing</div>
+              <h1>I’m sorry, Motu.</h1>
+              <p>I know I have not always shown up for us in the way you deserve. I am truly sorry for the hurt I caused, and for the moments I made you feel unheard or alone.</p>
+              <p>I do not want my apology to be only words. I want to listen better, make time for you, and show up with care — especially after so long without hearing your voice.</p>
               <div class="date-plan" aria-label="Our date plan">
                 <div class="date-plan__item"><span class="date-plan__label">Opening move</span><span class="date-plan__value">${answers.firstMove}</span></div>
                 <div class="date-plan__item"><span class="date-plan__label">Meet me in</span><span class="date-plan__value">${answers.location}</span></div>
                 <div class="date-plan__item"><span class="date-plan__label">Our rhythm</span><span class="date-plan__value">${answers.travel}</span></div>
                 <div class="date-plan__item"><span class="date-plan__label">The adventure</span><span class="date-plan__value">${answers.escape}</span></div>
                 <div class="date-plan__item"><span class="date-plan__label">Ring intel</span><span class="date-plan__value">${safeRingHint}</span></div>
+                <div class="date-plan__item"><span class="date-plan__label">Calls together</span><span class="date-plan__value">${answers.phoneCalls}</span></div>
               </div>
-              <p class="share-note">${copyStatus}</p>
-              <a class="message-link" href="${smsLink}">Open Messages for 0452605684 →</a>
+              <p class="share-note">When you are ready, ${copyStatus}</p>
+              <a class="message-link" href="${smsLink}">Send your answers to Kushal →</a>
               <button type="button" class="again" id="again">Make another plan</button>
             </div>`;
           card.querySelector('#again').addEventListener('click', () => showWelcome());
